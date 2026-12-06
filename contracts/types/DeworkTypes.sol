@@ -2,7 +2,7 @@
 
 pragma solidity >=0.8.2 <0.9.0;
 
-struct FreelancerProfile{
+struct FreelancerProfile {
     uint256 id;
     string name;
     address wallet;
@@ -11,9 +11,29 @@ struct FreelancerProfile{
     uint256 hourlyRateWei; //1ETH = 10^8 Wei
 }
 
-struct EmployerProfile{
+struct EmployerProfile {
     uint256 id;
     string name;
     bool isHiring;
     address wallet;
+    JobListing[] jobListing;
+}
+
+struct CreateJobListingInput {
+    string title;
+    string jobDescription;
+    uint256 deadline;
+    uint256 fixedPriceInWei;
+}
+
+struct JobListing {
+    uint256 id;
+    string title;
+    string description;
+    uint256 deadlineTimestamp;
+    bool isOpen;
+    uint256 fixedPriceInWei;
+    uint256 hiredFreelancerId;
+    bool hasHiredFreelancer;
+    bool isPaid;
 }

@@ -2,7 +2,7 @@
 
 pragma solidity >=0.8.2 <0.9.0;
 
-import {FreelancerProfile,EmployerProfile} from "./types/DeworkTypes.sol";
+import {FreelancerProfile,EmployerProfile,CreateJobListingInput,JobListing} from "./types/DeworkTypes.sol";
 
 contract Dework {
     uint256 connectFee;
@@ -10,6 +10,14 @@ contract Dework {
 
     FreelancerProfile[] public freelancerProfiles;
     EmployerProfile[] public employerProfiles;
+
+    mapping(uint256=>address) public freelancerIdToAddress;
+    mapping(uint256=>address) public employerIdToAddress;
+
+    event FreelancerProfileRegistered(uint256 freelancerId,address caller);
+    event EmployerProfileRegistered(uint256 employerId,address caller);
+
+    error Dework_IncorrectJobCreationFee(uint256 expectedFee,uint256 actualFee);
 
     constructor(address _initialOwner) {
         initialOwner = _initialOwner;
@@ -39,6 +47,9 @@ contract Dework {
         });
 
         freelancerProfiles.push(freelancerProfile);
+        freelancerIdToAddress[freelancerId] = msg.sender;
+
+        emit FreelancerProfileRegistered(freelancerId,msg.sender);
     }
 
     function getFreelancerProfile() public view returns(FreelancerProfile[] memory){
@@ -54,9 +65,47 @@ contract Dework {
             id: employerId,
             name: employerName,
             wallet: msg.sender,
-            isHiring: true
+            isHiring: false,
+            jobListing: new JobListing[](0)
         });
 
         employerProfiles.push(employerProfile);
+        employerIdToAddress[employerId] = msg.sender;
+
+        emit EmployerProfileRegistered(employerId,msg.sender);
     }
+
+    function getCreatedJobList(uint256 employerId) public view returns(uint256){
+        return employerProfiles[employerId].jobListing.length;
+    }
+
+    function _getEmployerProfile(uint256 employerId) internal view returns(EmployerProfile storage){
+        return employerProfiles[employerId];
+    }
+
+    function createJobListing(
+        uint256 employerId,
+        CreateJobListingInput calldata jobListingInput
+        ) external payable {
+            uint256 fixedPriceForJob = jobListingInput.fixedPriceInWei;
+            if(msg.value != fixedPriceForJob){
+                revert Dework_IncorrectJobCreationFee(fixedPriceForJob,msg.value);
+            }
+
+            EmployerProfile storage employerProfile = _getEmployerProfile(employerId);
+            uint256 jobId = getCreatedJobList(employerId);
+            JobListing memory newJob = JobListing({
+                id:jobId,
+                title:jobListingInput.title,
+                description:jobListingInput.jobDescription,
+                deadlineTimestamp:jobListingInput.deadline,
+                isOpen:true,
+                fixedPriceInWei:jobListingInput.fixedPriceInWei,
+                hiredFreelancerId:0,
+                hasHiredFreelancer:false,
+                isPaid:false
+            });
+
+            employerProfile.jobListing.push(newJob);
+        }
 }
