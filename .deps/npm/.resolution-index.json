@@ -1,0 +1,23 @@
+{
+  "contracts/1_Storage.sol": {
+    "__sources__": {
+      "contracts/1_Storage.sol": {
+        "content": "// SPDX-License-Identifier: GPL-3.0\n\npragma solidity >=0.8.2 <0.9.0;\n\n/**\n * @title Storage\n * @dev Store & retrieve value in a variable\n * @custom:dev-run-script ./scripts/deploy_with_ethers.ts\n */\ncontract Storage {\n\n    uint256 number;\n\n    /**\n     * @dev Store value in variable\n     * @param num value to store\n     */\n    function store(uint256 num) public {\n        number = num;\n    }\n\n    /**\n     * @dev Return value \n     * @return value of 'number'\n     */\n    function retrieve() public view returns (uint256){\n        return number;\n    }\n}",
+        "file": "contracts/1_Storage.sol"
+      }
+    }
+  },
+  "contracts/Dework.sol": {
+    "./types/DeworkTypes.sol": "contracts/types/DeworkTypes.sol",
+    "__sources__": {
+      "contracts/Dework.sol": {
+        "content": "// SPDX-License-Identifier: GPL-3.0\n\npragma solidity >=0.8.2 <0.9.0;\n\nimport {FreelancerProfile,EmployerProfile} from \"./types/DeworkTypes.sol\";\n\ncontract Dework {\n    uint256 connectFee;\n    address public initialOwner;\n\n    FreelancerProfile[] public freelancerProfiles;\n    EmployerProfile[] public employerProfiles;\n\n    constructor(address _initialOwner) {\n        initialOwner = _initialOwner;\n    }\n\n    function getNumberOfRegisteredFreelancers() public view returns (uint256) {\n        return freelancerProfiles.length;\n    }\n    function getNumberOfRegisteredEmployers() public view returns (uint256) {\n        return employerProfiles.length;\n    }\n\n    function registerFreeLancerProfile(\n        string calldata name,\n        uint8 experienceYears,\n        uint256 hourlyRate\n    ) external  {\n        uint256 freelancerId = getNumberOfRegisteredFreelancers();\n\n        FreelancerProfile memory freelancerProfile = FreelancerProfile({\n            id: freelancerId,\n            name: name,\n            wallet: msg.sender,\n            experienceYears: experienceYears,\n            isAvailableHire: true,\n            hourlyRateWei: hourlyRate\n        });\n\n        freelancerProfiles.push(freelancerProfile);\n    }\n\n    function getFreelancerProfile() public view returns(FreelancerProfile[] memory){\n        return freelancerProfiles;\n    }\n\n    function registerEmployerProfile(\n        string calldata employerName\n    ) external  {\n        uint256 employerId = getNumberOfRegisteredEmployers();\n\n        EmployerProfile memory employerProfile = EmployerProfile({\n            id: employerId,\n            name: employerName,\n            wallet: msg.sender,\n            isHiring: true\n        });\n\n        employerProfiles.push(employerProfile);\n    }\n}\n",
+        "file": "contracts/Dework.sol"
+      },
+      "contracts/types/DeworkTypes.sol": {
+        "content": "// SPDX-License-Identifier: GPL-3.0\r\n\r\npragma solidity >=0.8.2 <0.9.0;\r\n\r\nstruct FreelancerProfile{\r\n    uint256 id;\r\n    string name;\r\n    address wallet;\r\n    uint8 experienceYears;\r\n    bool isAvailableHire;\r\n    uint256 hourlyRateWei; //1ETH = 10^8 Wei\r\n}\r\n\r\nstruct EmployerProfile{\r\n    uint256 id;\r\n    string name;\r\n    bool isHiring;\r\n    address wallet;\r\n}",
+        "file": "contracts/types/DeworkTypes.sol"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "contracts@0.4.0/types/Dework.sol": ".deps/npm/contracts@0.4.0/types/Dework.sol",
+  "contracts@0.4.0/types/DeworkT.sol": ".deps/npm/contracts@0.4.0/types/DeworkT.sol",
+  "contracts@0.4.0/types/DeworkTy.sol": ".deps/npm/contracts@0.4.0/types/DeworkTy.sol",
+  "contracts@0.4.0/types/DeworkTyp.sol": ".deps/npm/contracts@0.4.0/types/DeworkTyp.sol",
+  "contracts@0.4.0/types/DeworkType.sol": ".deps/npm/contracts@0.4.0/types/DeworkType.sol"
+}
