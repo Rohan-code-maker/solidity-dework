@@ -18,9 +18,35 @@ contract Dework {
     event EmployerProfileRegistered(uint256 employerId,address caller);
 
     error Dework_IncorrectJobCreationFee(uint256 expectedFee,uint256 actualFee);
+    error Dewrok_JobClosed(uint256 jobId);
+    error Dework_UnauthorizedEmployer(uint256 employerId,address caller);
+    error Dework_UnauthorizedFreelancer(uint256 freelancerId,address caller);
+    error Dework_InvalidJobId(uint256 employerId,uint256 jobId);
 
     constructor(address _initialOwner) {
         initialOwner = _initialOwner;
+    }
+
+    modifier onlyAuthorizedEmployer(uint256 employerId){
+        address employer = employerIdToAddress[employerId];
+        if(employer != msg.sender || employer == address(0)){
+            revert Dework_UnauthorizedEmployer(employerId,msg.sender);
+        }
+        _;
+    }
+
+    modifier validateFreelancer(uint256 freelancerId){
+        if(freelancerId >= getNumberOfRegisteredFreelancers() || freelancerIdToAddress[freelancerId] == address(0)){
+            revert Dework_UnauthorizedFreelancer(freelancerId,msg.sender);
+        }
+        _;
+    }
+
+    modifier validateJob(uint256 employerId,uint256 jobId){
+        if(jobId >= getNumberOfCreatedJobList(employerId)){
+            revert Dework_InvalidJobId(employerId,jobId);
+        }
+        _;
     }
 
     function getNumberOfRegisteredFreelancers() public view returns (uint256) {
@@ -75,7 +101,7 @@ contract Dework {
         emit EmployerProfileRegistered(employerId,msg.sender);
     }
 
-    function getCreatedJobList(uint256 employerId) public view returns(uint256){
+    function getNumberOfCreatedJobList(uint256 employerId) public view returns(uint256){
         return employerProfiles[employerId].jobListing.length;
     }
 
@@ -86,14 +112,14 @@ contract Dework {
     function createJobListing(
         uint256 employerId,
         CreateJobListingInput calldata jobListingInput
-        ) external payable {
+        ) external payable onlyAuthorizedEmployer(employerId){
             uint256 fixedPriceForJob = jobListingInput.fixedPriceInWei;
             if(msg.value != fixedPriceForJob){
                 revert Dework_IncorrectJobCreationFee(fixedPriceForJob,msg.value);
             }
 
             EmployerProfile storage employerProfile = _getEmployerProfile(employerId);
-            uint256 jobId = getCreatedJobList(employerId);
+            uint256 jobId = getNumberOfCreatedJobList(employerId);
             JobListing memory newJob = JobListing({
                 id:jobId,
                 title:jobListingInput.title,
@@ -107,5 +133,29 @@ contract Dework {
             });
 
             employerProfile.jobListing.push(newJob);
+    }
+    
+    function _requireJobIsOpen(JobListing memory job) internal pure{
+        if(job.isOpen != true){
+            revert Dewrok_JobClosed(job.id);
         }
+    }
+
+    function _getJob(uint256 employerId,uint256 jobId) internal view returns(JobListing storage){
+        return employerProfiles[employerId].jobListing[jobId];
+    }
+
+    function getJobList(uint256 employerId) external view returns(JobListing[] memory){
+        return employerProfiles[employerId].jobListing;
+    }
+
+    function hireFreelancer(uint256 employerId,uint256 freelancerId,uint256 jobId) public onlyAuthorizedEmployer(employerId) validateFreelancer(freelancerId) validateJob(employerId,jobId){
+        
+        JobListing storage job = _getJob(employerId,jobId);
+        _requireJobIsOpen(job);
+        job.hiredFreelancerId = freelancerId;
+        job.hasHiredFreelancer = true;
+        job.isOpen = false;
+    }
+
 }
