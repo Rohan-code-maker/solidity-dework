@@ -20,6 +20,22 @@
 				"inputs": [
 					{
 						"internalType": "uint256",
+						"name": "expectedFreelancerId",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "actualFreelancerId",
+						"type": "uint256"
+					}
+				],
+				"name": "Dework_FreelancerIdMismatch",
+				"type": "error"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
 						"name": "expectedFee",
 						"type": "uint256"
 					},
@@ -46,6 +62,70 @@
 					}
 				],
 				"name": "Dework_InvalidJobId",
+				"type": "error"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "jobId",
+						"type": "uint256"
+					}
+				],
+				"name": "Dework_JobIsAlreadyPaid",
+				"type": "error"
+			},
+			{
+				"inputs": [],
+				"name": "Dework_NotAuthorizedOwner",
+				"type": "error"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "employerId",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "employerBalance",
+						"type": "uint256"
+					}
+				],
+				"name": "Dework_NotEnoughBalance",
+				"type": "error"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "address",
+						"name": "freelancer",
+						"type": "address"
+					},
+					{
+						"internalType": "uint256",
+						"name": "amountToSend",
+						"type": "uint256"
+					}
+				],
+				"name": "Dework_PaymentToFreelancerFailed",
+				"type": "error"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "employerId",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "withdrawalAmount",
+						"type": "uint256"
+					}
+				],
+				"name": "Dework_TransferToEmployerFailed",
 				"type": "error"
 			},
 			{
@@ -130,6 +210,32 @@
 				"type": "event"
 			},
 			{
+				"inputs": [],
+				"name": "BPS_DENOMINATOR",
+				"outputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
+				"inputs": [],
+				"name": "LATE_PENALTY_BPS_PER_DAY",
+				"outputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
 				"inputs": [
 					{
 						"internalType": "uint256",
@@ -167,6 +273,25 @@
 				"name": "createJobListing",
 				"outputs": [],
 				"stateMutability": "payable",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"name": "employerBalance",
+				"outputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"stateMutability": "view",
 				"type": "function"
 			},
 			{
@@ -465,8 +590,21 @@
 				"type": "function"
 			},
 			{
+				"inputs": [
+					{
+						"internalType": "address",
+						"name": "newOwner",
+						"type": "address"
+					}
+				],
+				"name": "modifyOwner",
+				"outputs": [],
+				"stateMutability": "nonpayable",
+				"type": "function"
+			},
+			{
 				"inputs": [],
-				"name": "initialOwner",
+				"name": "owner",
 				"outputs": [
 					{
 						"internalType": "address",
@@ -512,6 +650,47 @@
 				"outputs": [],
 				"stateMutability": "nonpayable",
 				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "employerId",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "jobId",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "freelancerId",
+						"type": "uint256"
+					}
+				],
+				"name": "releaseEscrowPayment",
+				"outputs": [],
+				"stateMutability": "nonpayable",
+				"type": "function"
+			},
+			{
+				"inputs": [
+					{
+						"internalType": "uint256",
+						"name": "employerId",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "withdrawalAmount",
+						"type": "uint256"
+					}
+				],
+				"name": "withdrawAmount",
+				"outputs": [],
+				"stateMutability": "nonpayable",
+				"type": "function"
 			}
 		],
 		"devdoc": {
@@ -543,11 +722,11 @@
 	},
 	"sources": {
 		"contracts/Dework.sol": {
-			"keccak256": "0xc21c2d41470c95a312ff940dcd05229cb6be0524acc8a356733e5e6a7df56763",
+			"keccak256": "0xa7c705219da3cdd8f492f7108ab5b8a6d26a38a70250fd503bead9496b2554da",
 			"license": "GPL-3.0",
 			"urls": [
-				"bzz-raw://4760967467284b487567b643497315cb97e0d72cb012e1b3c94da88c17644f50",
-				"dweb:/ipfs/QmYUt9meubkiyjz8Hw7q9h1G8EMCxBCBeaYMf15MLLTjNH"
+				"bzz-raw://e85256d5e892f4550d240974115659189d9c2edbc7973f106976040379706837",
+				"dweb:/ipfs/Qmd57RhTt36mrc9h5HohPB4gXBYjLuXhh6F8iNQhtvCwNf"
 			]
 		},
 		"contracts/types/DeworkTypes.sol": {
